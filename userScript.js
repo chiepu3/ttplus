@@ -1,13 +1,15 @@
 // TizenTube+ : 開発元の TizenTube を読み込んでから、手元の修正を重ねる
 (function () {
   var UPSTREAM = 'https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.js?v=' + Date.now();
+  var DIAG = 'http://192.168.0.109:8814/';
   var sent = {};
   function log(kind, data) {
     var line = 'TT+ ' + kind + ' ' + JSON.stringify(data);
     if (sent[line]) return;
     sent[line] = 1;
-    // テレビでは console.error だけが logcat に出る
-    try { console.error(line.slice(0, 3000)); } catch (e) {}
+    try { console.log(line.slice(0, 3000)); } catch (e) {}
+    // 調査用: テレビの console は外から見えないので、家のLANの受信口へ送る（Cobalt は私設アドレスへの接続を許す）
+    try { fetch(DIAG, { method: 'POST', body: JSON.stringify({ t: new Date().toISOString(), kind: kind, data: data }) }).catch(function () {}); } catch (e) {}
   }
   window.addEventListener('error', function (e) { log('error', { msg: String(e.message).slice(0, 300), src: String(e.filename || '').slice(0, 120), line: e.lineno }); });
   window.addEventListener('unhandledrejection', function (e) { log('rejection', { msg: String(e.reason && (e.reason.stack || e.reason)).slice(0, 500) }); });
