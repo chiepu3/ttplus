@@ -136,7 +136,6 @@
     try { localStorage['ttplus-kw'] = String(y[k].prototype.constructor === y[k] ? 'same' : y[k].prototype.constructor.toString()); } catch (e) { localStorage['ttplus-kw'] = 'err ' + e; }
   }, 1000);
   probe('start');
-  setInterval(function () { probe('tick'); }, 10000);
   }
 
 
