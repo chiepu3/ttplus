@@ -48,6 +48,14 @@
       cfg: (function () { try { var c = JSON.parse(localStorage['ytaf-configuration']); return [c.enableSpeedControlsButton, c.enableAIAskButton, c.enablePatchingVideoPlayer]; } catch (e) { return String(e); } })()
     });
   }
+  // 元のクラス（ラッパーの prototype.constructor）のソースを1回だけ控える
+  var kwTimer = setInterval(function () {
+    var y = window._yttv || {};
+    var k = Object.keys(y).find(function (k) { try { return typeof y[k] === 'function' && y[k].toString().indexOf('TT_SPEED_SETTINGS_SHOW') >= 0; } catch (e) { return false; } });
+    if (!k) return;
+    clearInterval(kwTimer);
+    try { localStorage['ttplus-kw'] = String(y[k].prototype.constructor === y[k] ? 'same' : y[k].prototype.constructor.toString()); } catch (e) { localStorage['ttplus-kw'] = 'err ' + e; }
+  }, 1000);
   probe('start');
   setInterval(function () { probe('tick'); }, 10000);
   }
