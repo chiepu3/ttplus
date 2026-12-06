@@ -1,14 +1,13 @@
 // TizenTube+ : 開発元の TizenTube を読み込んでから、手元の修正を重ねる
 (function () {
   var UPSTREAM = 'https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.js?v=' + Date.now();
-  var LOG = 'https://ttplus.ep3works.workers.dev/log';
   var sent = {};
   function log(kind, data) {
     var line = 'TT+ ' + kind + ' ' + JSON.stringify(data);
     if (sent[line]) return;
     sent[line] = 1;
-    try { console.log(line.slice(0, 3000)); } catch (e) {}
-    try { fetch(LOG, { method: 'POST', body: JSON.stringify({ t: new Date().toISOString(), kind: kind, data: data }) }).catch(function () {}); } catch (e) {}
+    // テレビでは console.error だけが logcat に出る
+    try { console.error(line.slice(0, 3000)); } catch (e) {}
   }
   window.addEventListener('error', function (e) { log('error', { msg: String(e.message).slice(0, 300), src: String(e.filename || '').slice(0, 120), line: e.lineno }); });
   window.addEventListener('unhandledrejection', function (e) { log('rejection', { msg: String(e.reason && (e.reason.stack || e.reason)).slice(0, 500) }); });
@@ -31,8 +30,18 @@
     setInterval(probe, 15000);
   }
 
+  // YouTube は Trusted Types を要求するので、許される名前でポリシーを作って URL を渡す
+  function trustedUrl(u) {
+    if (!window.trustedTypes || !trustedTypes.createPolicy) return u;
+    var names = ['ttplus', 'default', 'goog#html', 'youtube-trusted-types', 'ytlr'];
+    for (var i = 0; i < names.length; i++) {
+      try { return trustedTypes.createPolicy(names[i], { createScriptURL: function (x) { return x; } }).createScriptURL(u); } catch (e) {}
+    }
+    log('tt-policy-failed', {});
+    return u;
+  }
   var s = document.createElement('script');
-  s.src = UPSTREAM;
+  s.src = trustedUrl(UPSTREAM);
   s.onload = afterUpstream;
   s.onerror = function () { log('upstream-error', {}); };
   (document.head || document.documentElement).appendChild(s);
