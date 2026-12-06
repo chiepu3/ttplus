@@ -43,6 +43,10 @@
       wrapped: keys.filter(function (k) { try { return typeof y[k] === 'function' && y[k].toString().indexOf('TT_SPEED_SETTINGS_SHOW') >= 0; } catch (e) { return false; } }),
       engagement: keys.filter(function (k) { try { return typeof y[k] === 'function' && y[k].toString().indexOf('props.data.engagementActions') >= 0; } catch (e) { return false; } }).map(function (k) { return k + ':' + y[k].name + ':' + y[k].toString().length; }),
       video: !!document.querySelector('video'),
+      inst: (function () {
+        var i = pac && pac.__instance; if (!i) return null;
+        return { isWrap: i instanceof (window._yttv || {}).kW, ctorLen: i.constructor.toString().length, faOwn: Object.prototype.hasOwnProperty.call(i, 'fa'), fa: String(i.fa).slice(0, 100), ownFns: Object.keys(i).filter(function (k) { return typeof i[k] === 'function'; }).join(',') };
+      })(),
       pac: !!pac,
       groups: pac ? Array.prototype.map.call(pac.querySelectorAll('.clJQEe'), function (g) { return Array.prototype.map.call(g.querySelectorAll('[aria-label]'), function (x) { return x.getAttribute('aria-label').slice(0, 30); }); }) : null,
       cfg: (function () { try { var c = JSON.parse(localStorage['ytaf-configuration']); return [c.enableSpeedControlsButton, c.enableAIAskButton, c.enablePatchingVideoPlayer]; } catch (e) { return String(e); } })()
